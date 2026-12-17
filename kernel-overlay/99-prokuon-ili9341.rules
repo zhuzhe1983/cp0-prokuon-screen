@@ -1,0 +1,10 @@
+# Stable symlinks for Prokuon ILI9341 standard Raspberry Pi extended display (spi0.1).
+# Keeps device on default seat0 so labwc / Wayland desktop uses it natively while
+# CardputerZero's internal ST7789V LCD remains isolated on seat-cardputer-zero.
+SUBSYSTEM=="drm", KERNEL=="card*", \
+  ENV{ID_PATH}=="platform-3f204000.spi-cs-1", \
+  SYMLINK+="dri/prokuon-ext"
+
+SUBSYSTEM=="graphics", KERNEL=="fb*", \
+  ATTRS{of_node/compatible}=="*prokuon,ili9341*", \
+  SYMLINK+="fb_prokuon"

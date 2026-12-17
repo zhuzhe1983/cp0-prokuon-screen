@@ -1,0 +1,12 @@
+[Unit]
+Description=Prokuon ILI9341 Standard Extended Display (DRM/fb1) Loader
+After=local-fs.target systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/prokuon-ili9341-init.sh
+
+[Install]
+WantedBy=multi-user.target

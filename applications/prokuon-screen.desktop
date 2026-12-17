@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Prokuon Screen
+Comment=Initialize and configure Prokuon ILI9341 top extension display and dual-screen layouts
+Exec=/usr/share/APPLaunch/bin/prokuon-screen
+Path=/usr/share/APPLaunch
+Terminal=false
+Icon=share/images/prokuon-screen.png
+Type=Application
+Categories=Hardware & IoT;System Tools;

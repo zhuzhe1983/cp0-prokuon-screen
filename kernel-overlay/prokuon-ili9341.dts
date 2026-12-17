@@ -1,0 +1,87 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Prokuon ILI9341 320x240 Top Extension Screen for CardputerZero (CM0)
+ *
+ * Pinout on CardputerZero EXT 2.54-14P header:
+ *   SPI0 SCLK = GPIO 11 (CLK)
+ *   SPI0 MOSI = GPIO 10 (MO)
+ *   SPI0 CS1  = GPIO 7  (CS1)
+ *   DC        = GPIO 22
+ *   RES       = GPIO 14
+ *   BLK       = GPIO 15 (active-high backlight)
+ *   Power     = 5V OUT  (/sys/class/leds/ext_5v_out/brightness)
+ *
+ * Uses CardputerZero's built-in panel-mipi-dbi-m5stack DRM driver with a real
+ * 30 Hz panel-timing clock so Wayland (labwc), XWayland, SDL2, and /dev/fb1
+ * work natively as a standard Raspberry Pi extended display.
+ */
+/ {
+    compatible = "brcm,bcm2835";
+
+    fragment@0 {
+        target = <&spidev1>;
+        __overlay__ {
+            status = "disabled";
+        };
+    };
+
+    fragment@1 {
+        target = <&gpio>;
+        __overlay__ {
+            prokuon_ili9341_pins: prokuon_ili9341_pins {
+                brcm,pins = <14 15 22>;
+                brcm,function = <1 1 1>;
+                brcm,pull = <0 0 0>;
+            };
+        };
+    };
+
+    fragment@2 {
+        target-path = "/";
+        __overlay__ {
+            prokuon_backlight: prokuon_backlight {
+                compatible = "gpio-backlight";
+                gpios = <&gpio 15 0>;
+                default-on;
+            };
+        };
+    };
+
+    fragment@3 {
+        target = <&spi0>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            status = "okay";
+
+            prokuon_ili9341: prokuon_ili9341@1 {
+                compatible = "prokuon,ili9341_lcd", "panel-mipi-dbi-m5stack";
+                reg = <1>;
+                pinctrl-names = "default";
+                pinctrl-0 = <&prokuon_ili9341_pins>;
+                spi-max-frequency = <40000000>;
+                dc-gpios = <&gpio 22 0>;
+                reset-gpios = <&gpio 14 0>;
+                backlight = <&prokuon_backlight>;
+                write-only;
+                format = "r5g6b5";
+                width-mm = <58>;
+                height-mm = <43>;
+
+                panel-timing {
+                    clock-frequency = <2304000>;
+                    hactive = <320>;
+                    vactive = <240>;
+                    hfront-porch = <0>;
+                    hsync-len = <0>;
+                    hback-porch = <0>;
+                    vfront-porch = <0>;
+                    vsync-len = <0>;
+                    vback-porch = <0>;
+                };
+            };
+        };
+    };
+};
